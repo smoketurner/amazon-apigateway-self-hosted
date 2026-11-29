@@ -5,7 +5,7 @@ members  = ["crates/*"]
 [workspace.package]
 version      = "2026.11.6"
 edition      = "2024"
-rust-version = "1.100.0"
+rust-version = "1.100.1"
 license      = "Apache-2.0 OR MIT"
 repository   = "https://github.com/smoketurner/amazon-apigateway-self-hosted"
 publish      = false
