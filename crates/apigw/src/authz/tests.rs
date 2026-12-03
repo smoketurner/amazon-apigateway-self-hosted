@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use axum::Router;
 use axum::body::Body;
-use axum::http::{HeaderMap, Method, Request, StatusCode};
+use axum::http::{HeaderMap, HeaderValue, Method, Request, StatusCode};
 use axum::routing::post;
 use serde_json::{Value, json};
 use tower::ServiceExt as _;
@@ -320,7 +320,8 @@ impl Harness {
     ) -> (StatusCode, Value) {
         let mut request = Request::builder().method(method).uri(uri);
         for (name, value) in headers {
-            request = request.header(*name, *value);
+            // As a client sends it: bytes, obs-text included.
+            request = request.header(*name, HeaderValue::from_bytes(value.as_bytes()).unwrap());
         }
         let mut request = request.body(Body::empty()).unwrap();
         if let Some(span) = span {

@@ -18,7 +18,7 @@ use tokio::sync::mpsc;
 use tokio::time::Instant;
 
 use crate::aws::{InvokeError, ResponseStream};
-use crate::gateway::HeaderNameExt as _;
+use crate::gateway::{HeaderNameExt as _, header_value};
 use crate::model::PayloadVersion;
 use crate::payload::ResponseNegotiation;
 
@@ -75,7 +75,7 @@ impl HeaderFields {
             }
         }
         for cookie in self.cookies.unwrap_or_default() {
-            let value = HeaderValue::try_from(cookie).map_err(|e| e.to_string())?;
+            let value = header_value(&cookie).map_err(|e| e.to_string())?;
             target.append(header::SET_COOKIE, value);
         }
         Ok(())
@@ -90,7 +90,7 @@ impl HeaderFields {
             }
         };
         let name = HeaderName::try_from(name).map_err(|e| e.to_string())?;
-        let value = HeaderValue::try_from(text).map_err(|e| e.to_string())?;
+        let value = header_value(&text).map_err(|e| e.to_string())?;
         Ok((name, value))
     }
 }
@@ -431,6 +431,26 @@ mod tests {
         assert!(response.headers().get("connection").is_none());
         assert_eq!(response.headers()["x-keep"], "1");
         assert_eq!(&*body_of(response).await, b"hello");
+    }
+
+    #[tokio::test]
+    async fn non_ascii_header_text_passes_through_as_utf8() {
+        let payload = json!({
+            "statusCode": 200,
+            "headers": {"x-name": "caf\u{e9}"},
+            "cookies": ["name=caf\u{e9}"],
+        });
+        let response =
+            ProxyResponse::into_http(payload.to_string().as_bytes(), PayloadVersion::V2, None)
+                .unwrap();
+        assert_eq!(
+            response.headers()["x-name"].as_bytes(),
+            "caf\u{e9}".as_bytes()
+        );
+        assert_eq!(
+            response.headers()["set-cookie"].as_bytes(),
+            "name=caf\u{e9}".as_bytes()
+        );
     }
 
     #[tokio::test]

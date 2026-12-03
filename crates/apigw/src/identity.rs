@@ -12,10 +12,11 @@ use std::num::NonZeroU8;
 use std::str::FromStr;
 use std::sync::Arc;
 
-use axum::http::{HeaderMap, HeaderName, HeaderValue};
+use axum::http::{HeaderMap, HeaderName};
 use ipnet::IpNet;
 
 use crate::client_cert::ClientCertDetails;
+use crate::gateway::header_value;
 
 const X_FORWARDED_FOR: HeaderName = HeaderName::from_static("x-forwarded-for");
 const X_FORWARDED_CLIENT_CERT: HeaderName = HeaderName::from_static("x-forwarded-client-cert");
@@ -177,7 +178,7 @@ impl TrustedProxies {
                 peer_ip.to_string(),
             )
         };
-        match HeaderValue::from_str(&chain) {
+        match header_value(&chain) {
             Ok(value) => {
                 headers.insert(X_FORWARDED_FOR, value);
             }
@@ -499,6 +500,8 @@ mod tests {
     use std::net::{Ipv4Addr, Ipv6Addr};
 
     use proptest::prelude::*;
+
+    use axum::http::HeaderValue;
 
     use super::*;
     use crate::client_cert::tests::certificate;

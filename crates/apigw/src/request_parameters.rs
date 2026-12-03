@@ -4,8 +4,9 @@
 
 use std::collections::{BTreeMap, HashSet};
 
-use axum::http::{HeaderMap, HeaderName, HeaderValue};
+use axum::http::{HeaderMap, HeaderName};
 
+use crate::gateway::header_value;
 use crate::integration::ParamSource;
 use crate::mapped::RequestOverrides;
 use crate::model::ApiKind;
@@ -109,10 +110,7 @@ impl RequestParameters {
     ) {
         let mut first_of_name = HashSet::new();
         for (name, value) in self.header_pairs(ctx, overrides) {
-            match (
-                HeaderName::try_from(name.as_str()),
-                HeaderValue::try_from(value),
-            ) {
+            match (HeaderName::try_from(name.as_str()), header_value(&value)) {
                 (Ok(name), Ok(value)) => {
                     if first_of_name.insert(name.clone()) {
                         headers.insert(name, value);

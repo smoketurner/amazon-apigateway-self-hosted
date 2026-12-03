@@ -8,7 +8,7 @@ use apigw_vtl::RenderError;
 use axum::body::Bytes;
 use axum::http::{HeaderValue, header};
 
-use crate::gateway::GatewayError;
+use crate::gateway::{GatewayError, header_value};
 use crate::mapped::content::{self, DEFAULT_MEDIA_TYPE, Payload, media_type};
 use crate::mapped::vtl::{CompiledTemplate, GatewayInput, RequestOverrides, render};
 use crate::model::{ContentHandling, IntegrationSpec, PassthroughBehavior};
@@ -109,7 +109,7 @@ impl RequestSide {
         Ok(BackendRequest {
             overrides: rendered.request_overrides(),
             body: Bytes::from(rendered.output),
-            content_type: HeaderValue::try_from(template.content_type.as_str()).ok(),
+            content_type: header_value(&template.content_type).ok(),
         })
     }
 
@@ -136,7 +136,7 @@ impl RequestSide {
         }
         Ok(BackendRequest {
             body,
-            content_type: declared.and_then(|value| HeaderValue::try_from(value).ok()),
+            content_type: declared.and_then(|value| header_value(value).ok()),
             overrides: RequestOverrides::default(),
         })
     }

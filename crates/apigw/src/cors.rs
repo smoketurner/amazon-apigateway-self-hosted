@@ -4,9 +4,10 @@
 //! <https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-cors.html>.
 
 use axum::body::Body;
-use axum::http::{HeaderName, HeaderValue, Method, StatusCode, header};
+use axum::http::{HeaderName, Method, StatusCode, header};
 use axum::response::Response;
 
+use crate::gateway::header_value;
 use crate::model::CorsConfig;
 use crate::pipeline::RequestContext;
 
@@ -103,7 +104,7 @@ impl Cors {
     }
 
     fn insert(response: &mut Response, name: &HeaderName, value: &str) {
-        if let Ok(value) = HeaderValue::try_from(value) {
+        if let Ok(value) = header_value(value) {
             response.headers_mut().insert(name.clone(), value);
         }
     }
@@ -191,6 +192,8 @@ impl Cors {
 #[cfg(test)]
 #[expect(clippy::unwrap_used, reason = "tests assert on known-good fixtures")]
 mod tests {
+    use axum::http::HeaderValue;
+
     use super::*;
     use crate::model::ApiKind;
     use crate::pipeline::context::tests::request;
