@@ -11,10 +11,11 @@
 use std::collections::BTreeMap;
 
 use axum::body::Body;
-use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
+use axum::http::{HeaderMap, HeaderName, StatusCode};
 use axum::response::Response;
 use serde_json::Value;
 
+use crate::gateway::header_value;
 use crate::pipeline::RequestContext;
 use crate::pipeline::context::QueryString;
 use crate::proxy::{QueryBuilder, UrlEncoder};
@@ -526,7 +527,7 @@ impl RequestMapping {
         let Some(value) = value else {
             return;
         };
-        let Ok(value) = HeaderValue::try_from(value) else {
+        let Ok(value) = header_value(&value) else {
             tracing::warn!(header = %name, "mapped header value is not valid");
             return;
         };
@@ -713,6 +714,8 @@ mod tests {
     use axum::response::Response;
     use proptest::prelude::*;
     use serde_json::json;
+
+    use axum::http::HeaderValue;
 
     use super::*;
     use crate::model::ApiKind;

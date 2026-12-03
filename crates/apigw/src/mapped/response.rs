@@ -9,7 +9,7 @@ use axum::body::{Body, Bytes};
 use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode, header};
 use axum::response::Response;
 
-use crate::gateway::GatewayError;
+use crate::gateway::{GatewayError, header_value};
 use crate::integration::ParamSource;
 use crate::mapped::content::{self, DEFAULT_MEDIA_TYPE, Payload, media_type};
 use crate::mapped::vtl::{CompiledTemplate, GatewayInput, render};
@@ -401,7 +401,7 @@ impl IntegrationResponse {
         };
         let mut replaced = false;
         for value in values {
-            let Ok(value) = HeaderValue::try_from(value) else {
+            let Ok(value) = header_value(&value) else {
                 tracing::warn!(
                     header = target.0,
                     "mapped response header has an invalid value"

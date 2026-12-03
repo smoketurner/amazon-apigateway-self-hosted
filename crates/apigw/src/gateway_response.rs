@@ -15,6 +15,7 @@ use axum::response::Response;
 use serde_json::json;
 
 use crate::authz::Challenge;
+use crate::gateway::header_value;
 use crate::integration::ParamSource;
 use crate::model::{ApiKind, GatewayResponseSpec, ResponseType};
 use crate::pipeline::RequestContext;
@@ -657,7 +658,7 @@ impl GatewayResponses {
             let Some(value) = source.resolve(request) else {
                 continue;
             };
-            match HeaderValue::try_from(value) {
+            match header_value(&value) {
                 Ok(value) => {
                     headers.insert(name.clone(), value);
                 }

@@ -9,7 +9,8 @@ use std::sync::Arc;
 use std::num::NonZeroU32;
 
 use axum::extract::Request;
-use axum::http::{HeaderName, Method, StatusCode};
+use axum::http::header::InvalidHeaderValue;
+use axum::http::{HeaderName, HeaderValue, Method, StatusCode};
 use axum::response::Response;
 use uuid::Uuid;
 
@@ -382,6 +383,16 @@ impl RequestId {
     }
 }
 
+/// Text as a header value, its UTF-8 bytes sent as they are.
+///
+/// API Gateway passes header text it reads from clients, mapping templates, and
+/// Lambda responses through byte for byte. `HeaderValue`'s string conversions
+/// accept only visible ASCII; bytes keep the obs-text (RFC 9110 §5.5) that
+/// clients send.
+pub(crate) fn header_value(text: &str) -> Result<HeaderValue, InvalidHeaderValue> {
+    HeaderValue::from_bytes(text.as_bytes())
+}
+
 pub(crate) trait HeaderNameExt {
     /// Connection-level headers that a proxy must not forward (RFC 9110 §7.6.1).
     fn is_hop_by_hop(&self) -> bool;
@@ -408,6 +419,16 @@ impl HeaderNameExt for HeaderName {
 #[expect(clippy::unwrap_used, reason = "tests assert on known-good fixtures")]
 mod tests {
     use super::*;
+
+    #[test]
+    fn header_text_keeps_its_utf8_bytes_and_rejects_control_characters() {
+        assert_eq!(
+            header_value("caf\u{e9}").unwrap().as_bytes(),
+            "caf\u{e9}".as_bytes()
+        );
+        assert!(header_value("a\r\nb").is_err());
+        assert!(header_value("a\0b").is_err());
+    }
 
     #[test]
     fn hop_by_hop_headers_are_recognised() {
