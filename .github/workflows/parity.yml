@@ -51,7 +51,7 @@ jobs:
           save-if: "false"
           cache-on-failure: true
       - name: Assume the parity role
-        uses: aws-actions/configure-aws-credentials@v6.3.0
+        uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
           role-to-assume: ${{ vars.PARITY_AWS_ROLE_ARN }}
           aws-region: ${{ vars.PARITY_AWS_REGION }}
