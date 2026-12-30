@@ -4,7 +4,7 @@
 # dependency compilation, so only the workspace crates recompile on source changes.
 
 # Keep this Rust version in sync with rust-toolchain.toml.
-FROM rust:1.100.0-alpine@sha256:8d0e82abfdf9a38071e07cabc5afba4ddbe077631a80e4e742a760c38beadc33 AS chef
+FROM rust:1.101.0-alpine@sha256:8d4d01b8a90fa378730b35ca7a07c6dae02c95a3b4ca5e4905807206f26ae997 AS chef
 # aws-lc-rs compiles C on musl: cmake/make/clang/perl and musl/linux headers.
 RUN apk add --no-cache musl-dev pkgconfig cmake make perl clang linux-headers \
     && cargo install cargo-chef --version 0.1.78 --locked
