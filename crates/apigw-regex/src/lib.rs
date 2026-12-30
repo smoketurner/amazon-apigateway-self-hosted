@@ -23,11 +23,10 @@
 //!   empty match (`"😀".split("")` yields lone surrogates) cannot be reproduced; matching
 //!   advances by whole characters. A lone surrogate in a pattern never matches, as in Java for
 //!   any input without lone surrogates.
-//! - A case-insensitive back reference compares by Unicode simple case folding over the same
-//!   number of UTF-8 bytes (the engine's back reference). Java compares character by character
-//!   through `toUpperCase` and `toLowerCase`, and folds only ASCII letters without `(?u)`. So
-//!   `(?i)(é)\1` matches `éÉ` here but not in Java, and `(?iu)(.)\1` matches `k` followed by
-//!   the Kelvin sign (U+212A), `sſ`, `ßẞ`, `iı`, and `iİ` in Java but not here.
+//! - A case-insensitive back reference compares by Unicode simple case folding (the
+//!   engine's back reference). Java compares character by character through `toUpperCase` and
+//!   `toLowerCase`, and folds only ASCII letters without `(?u)`. So `(?i)(é)\1` matches `éÉ`
+//!   here but not in Java, and `(?iu)(.)\1` matches `iı` and `iİ` in Java but not here.
 //! - Java bounds a look-behind as if `\X` had no width, so a look-behind around `\X` never
 //!   matches in Java; here it matches the cluster.
 //! - `\b{g}` follows Java's algorithm: a boundary is any position at or after the end of the
