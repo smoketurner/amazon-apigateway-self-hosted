@@ -78,7 +78,7 @@ private key. Roles Anywhere hashes the string to sign with SHA-256 for every key
 
 - **RSA** (PKCS #1 v1.5), **P-256**, and **P-521** keys sign with aws-lc-rs
   (`RSA_PKCS1_SHA256`, `ECDSA_P256_SHA256_ASN1_SIGNING`, `ECDSA_P521_SHA256_ASN1_SIGNING`).
-- **P-384** keys sign with RustCrypto's `p384` crate (`key/nist_p384.rs`). aws-lc-rs 1.19.0 has
+- **P-384** keys sign with RustCrypto's `p384` crate (`key/nist_p384.rs`). aws-lc-rs 1.20.0 has
   P-384 over SHA-256 only for verification (`ECDSA_P384_SHA256_ASN1`), and
   `EcdsaKeyPair::sign_digest` refuses a digest other than the key's own, so it cannot produce
   this signature. The SHA-256 digest itself still comes from aws-lc-rs, and every signature is

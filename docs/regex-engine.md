@@ -27,10 +27,10 @@ The differences that remain:
   build-time generator) or a generated table of roughly 1 MB in the binary, for a construct
   API definitions are unlikely to use.
 - **Case-insensitive back references.** The engine compares the referenced text by Unicode
-  simple case folding over the same number of UTF-8 bytes. Java compares each character
-  through `toUpperCase` and `toLowerCase`, and folds only ASCII letters without `(?u)`. So
-  `(?i)(é)\1` matches `éÉ` here but not in Java, while `(?iu)(.)\1` matches `k` + Kelvin sign,
-  `sſ`, `ßẞ`, `iı`, and `iİ` in Java but not here. ASCII text compares as in Java.
+  simple case folding. Java compares each character through `toUpperCase` and `toLowerCase`,
+  and folds only ASCII letters without `(?u)`. So `(?i)(é)\1` matches `éÉ` here but not in
+  Java, while `(?iu)(.)\1` matches `iı` and `iİ` in Java but not here. ASCII text compares as
+  in Java.
 - **`\X` in a look-behind.** Java bounds a look-behind as if `\X` had no width, so
   `(?<=\G\X)` never matches in Java; here it matches the cluster.
 - **`\b{g}` and Java's matcher state.** `\b{g}` follows Java's `GraphemeBound`: a boundary is

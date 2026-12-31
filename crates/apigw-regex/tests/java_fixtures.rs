@@ -33,7 +33,7 @@ impl Divergence {
     }
 }
 
-const BACK_REFERENCE_FOLDING: &str = "fancy-regex compares a case-insensitive back reference by Unicode simple case folding over the same number of UTF-8 bytes; Java compares each character through toUpperCase/toLowerCase, and only ASCII letters without UNICODE_CASE";
+const BACK_REFERENCE_FOLDING: &str = "fancy-regex compares a case-insensitive back reference by Unicode simple case folding; Java compares each character through toUpperCase/toLowerCase, and only ASCII letters without UNICODE_CASE";
 const GRAPHEME_IN_LOOK_BEHIND: &str = "Java bounds a look-behind as if \\X had no maximum width, so a look-behind around \\X never matches; the translation matches the cluster";
 
 const KNOWN_DIVERGENCES: &[Divergence] = &[
@@ -50,21 +50,6 @@ const KNOWN_DIVERGENCES: &[Divergence] = &[
     Divergence {
         pattern: "(?iu)(i)\\1",
         input: Some("i\u{130}"),
-        reason: BACK_REFERENCE_FOLDING,
-    },
-    Divergence {
-        pattern: "(?iu)(k)\\1",
-        input: Some("k\u{212A}"),
-        reason: BACK_REFERENCE_FOLDING,
-    },
-    Divergence {
-        pattern: "(?iu)(s)\\1",
-        input: Some("s\u{17F}"),
-        reason: BACK_REFERENCE_FOLDING,
-    },
-    Divergence {
-        pattern: "(?iu)(ß)\\1",
-        input: Some("ß\u{1E9E}"),
         reason: BACK_REFERENCE_FOLDING,
     },
     Divergence {
